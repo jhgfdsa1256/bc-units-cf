@@ -1,0 +1,18 @@
+{
+  // Cloudflare 대시보드의 Worker 이름과 같아야 합니다. 다르면 여기를 고치세요.
+  "name": "bc-units-cf",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "UNITS_KV",
+      // 대시보드 → Storage & Databases → KV 에서 만든 네임스페이스의 ID 를 붙여넣으세요.
+      "id": "여기에_KV_네임스페이스_ID"
+    }
+  ]
+}
