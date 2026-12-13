@@ -60,6 +60,9 @@ dialog{border:2px solid var(--ink);border-radius:14px;background:var(--card);col
 dialog::backdrop{background:#0006}
 dialog form{display:grid;gap:10px}dialog h3{margin:0;font:400 24px/1.2 "Do Hyeon",sans-serif}
 .row{display:flex;gap:8px;justify-content:flex-end}
+footer{max-width:1240px;margin:24px auto 0;padding:16px 16px 32px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer a{color:var(--mut)}
+.fine{font-size:13px;color:var(--mut);margin:0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:9;max-width:90vw}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6em;color:var(--mut);font-size:13px}.stack td:empty,.stack td.e{display:none}}
 </style>
@@ -96,11 +99,14 @@ dialog form{display:grid;gap:10px}dialog h3{margin:0;font:400 24px/1.2 "Do Hyeon
     <h3 id="dt">별명 요청</h3>
     <p id="dn" style="margin:0"></p>
     <input id="da" maxlength="30" required placeholder="별명 (최대 30자)" autocomplete="off">
+    <p class="fine">승인되면 모든 방문자에게 보여요. 실명·연락처 같은 개인정보는 적지 마세요.</p>
     <p class="err" id="de"></p>
     <div class="row"><button type="button" class="ghost" id="dc">취소</button><button type="submit" id="ds">요청</button></div>
   </form></dialog>
   <div id="toast" hidden></div>
 </main>
+<footer>비공식 팬 사이트 · 게임 데이터의 권리는 PONOS Corporation에 있습니다 ·
+  <a href="/privacy.html">개인정보 처리방침</a> · <a href="/terms.html">이용 안내 및 면책</a></footer>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="/xz-decompress.min.js"></script>
 <script>

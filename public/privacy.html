@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개인정보 처리방침 · 냥코 캐릭터 목록</title>
+<link rel="stylesheet" href="/doc.css">
+</head>
+<body>
+<header><div><a href="/">← 냥코 캐릭터 목록</a><h1>개인정보 처리방침</h1><p>시행일: 2026년 12월 13일</p></div></header>
+<main>
+  <p class="lead">이 사이트는 <b>이름, 이메일, 전화번호 같은 개인정보를 받지 않습니다.</b>
+  회원가입도 없고, 방문 통계나 광고 추적 도구도 쓰지 않습니다. 아래는 사이트가 돌아가는 데 꼭 필요한 정보만 정리한 것입니다.</p>
+
+  <h2>1. 처리하는 정보와 목적</h2>
+  <table>
+    <thead><tr><th>정보</th><th>목적</th><th>보관 기간</th></tr></thead>
+    <tbody>
+      <tr><td>로그인 쿠키 <code>auth</code><br><small>입장 암호의 종류(일반/관리자)를 확인하는 무작위 값. 암호 자체나 개인을 알아볼 수 있는 정보는 들어 있지 않음</small></td>
+        <td>입장 암호를 다시 입력하지 않도록 접속 상태 유지</td>
+        <td>30일 또는 로그아웃할 때까지 (사용자의 브라우저에만 저장)</td></tr>
+      <tr><td>별명 요청 내용<br><small>입력한 별명, 대상 캐릭터 번호, 요청 시각</small></td>
+        <td>관리자의 별명 승인·반려, 목록에 별명 표시</td>
+        <td>반려되면 즉시 삭제. 승인된 별명은 관리자가 삭제할 때까지 보관</td></tr>
+      <tr><td>접속 기록 (IP 주소, 브라우저 정보, 접속 시각)<br><small>사이트 운영자가 아니라 아래 호스팅·글꼴 업체가 자동으로 처리</small></td>
+        <td>사이트 전송, 보안(공격 차단)</td>
+        <td>각 업체의 방침에 따름</td></tr>
+    </tbody>
+  </table>
+  <p>입장 암호는 서버에 저장되지 않습니다. 입력한 암호가 맞는지 확인하는 데만 쓰이며, 코드에도 원문이 아닌 해시 값만 들어 있습니다.
+  별명 요청에는 누가 요청했는지에 대한 정보가 남지 않습니다.</p>
+
+  <h2>2. 외부 서비스 (처리 위탁 및 국외 이전)</h2>
+  <p>사이트 운영을 위해 아래 서비스를 이용하며, 이 과정에서 방문자의 IP 주소 등이 해당 업체의 서버(국외 포함)에서 처리될 수 있습니다.</p>
+  <table>
+    <thead><tr><th>업체</th><th>용도</th><th>처리되는 정보</th></tr></thead>
+    <tbody>
+      <tr><td>Cloudflare, Inc. (미국)</td><td>사이트 호스팅, 데이터 저장(KV), 보안</td><td>접속 기록, 별명 요청 내용</td></tr>
+      <tr><td>Google LLC (미국)</td><td>웹 글꼴(Google Fonts) 제공</td><td>IP 주소, 브라우저 정보</td></tr>
+    </tbody>
+  </table>
+  <p>게임 데이터를 받아올 때는 사이트 서버가 GitLab에 직접 요청하므로 방문자의 정보는 GitLab에 전달되지 않습니다.
+  자세한 내용은 <a href="https://www.cloudflare.com/ko-kr/privacypolicy/">Cloudflare 개인정보 처리방침</a>,
+  <a href="https://policies.google.com/privacy?hl=ko">Google 개인정보처리방침</a>을 참고하세요.</p>
+
+  <h2>3. 제3자 제공</h2>
+  <p>위 2번의 서비스 이용 외에 정보를 다른 사람에게 제공하거나 판매하지 않습니다. 법령에 따라 요구되는 경우는 예외입니다.</p>
+
+  <h2>4. 파기</h2>
+  <p>보관 기간이 끝나거나 목적을 다한 정보는 바로 삭제합니다. 쿠키는 로그아웃하거나 브라우저에서 쿠키를 지우면 즉시 사라집니다.</p>
+
+  <h2>5. 이용자의 권리</h2>
+  <ul>
+    <li>브라우저 설정에서 언제든 쿠키를 삭제하거나 차단할 수 있습니다. 차단하면 입장할 때마다 암호를 입력해야 할 수 있습니다.</li>
+    <li>자신이 요청한 별명의 삭제를 원하면 아래 연락처로 알려주세요.</li>
+  </ul>
+
+  <h2>6. 안전성 확보 조치</h2>
+  <ul>
+    <li>모든 통신은 HTTPS로 암호화됩니다.</li>
+    <li>로그인 쿠키는 HttpOnly · Secure 설정으로 스크립트에서 읽을 수 없고 HTTPS에서만 전송됩니다.</li>
+    <li>별명 승인·삭제 같은 관리 기능은 관리자 암호로만 쓸 수 있으며 서버에서 권한을 확인합니다.</li>
+  </ul>
+
+  <h2>7. 별명에 개인정보를 적지 마세요</h2>
+  <p>별명은 승인되면 사이트에 들어오는 모든 사람에게 보입니다. 실명, 연락처, 계정 정보(이어하기 코드 등)를 적지 마세요.
+  이런 내용이 담긴 요청은 반려되고 삭제됩니다.</p>
+
+  <h2>8. 문의</h2>
+  <p>개인정보 관련 문의 및 삭제 요청: <b class="blank">운영자 연락처를 여기에 적어주세요</b></p>
+
+  <h2>9. 변경</h2>
+  <p>이 방침이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>
+</main>
+<footer><a href="/">목록으로</a> · <a href="/terms.html">이용 안내 및 면책</a></footer>
+<script>for(const t of document.querySelectorAll("table")){const h=[...t.tHead.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=h[i])}</script>
+</body>
+</html>
