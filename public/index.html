@@ -41,6 +41,26 @@ td.e{color:var(--mut)}
 .r4{background:#ffe08a;color:#5a3d00}.r5{background:#ff6b5a;color:#fff}.r3{background:#c9e4ff;color:#0b3a66}
 mark{background:var(--sun);color:#1c1710;border-radius:3px}
 #more{display:block;margin:14px auto}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.who{font-size:14px;color:var(--mut)}.who b{color:var(--ink)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.sm{min-height:32px;padding:0 10px;font-size:13px;border-radius:8px}
+.al{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:2px;background:var(--line);border-radius:99px;padding:1px 4px 1px 9px;font-size:13px}
+.chip:not(:has(button)){padding-right:9px}
+.chip button{min-height:24px;width:24px;padding:0;background:none;color:var(--mut);font-size:15px;border-radius:50%}
+.addal{white-space:nowrap;min-height:28px;padding:0 8px;font-size:12px;border-radius:8px;background:none;color:var(--acc);border:1.5px dashed var(--acc)}
+#adm{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+#adm summary{font:400 22px/1.3 "Do Hyeon",sans-serif;cursor:pointer;min-height:32px}
+#adm ul{list-style:none;margin:8px 0 0;padding:0}
+#adm li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+#adm li span{flex:1 1 220px}
+#adm .ok{background:#1f8a4c}
+dialog{border:2px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,400px)}
+dialog::backdrop{background:#0006}
+dialog form{display:grid;gap:10px}dialog h3{margin:0;font:400 24px/1.2 "Do Hyeon",sans-serif}
+.row{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:9;max-width:90vw}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6em;color:var(--mut);font-size:13px}.stack td:empty,.stack td.e{display:none}}
 </style>
 </head>
@@ -58,18 +78,28 @@ mark{background:var(--sun);color:#1c1710;border-radius:3px}
   </section>
 
   <section id="app" hidden>
+    <div class="top"><span class="who" id="who"></span><button class="ghost sm" id="logout">로그아웃</button></div>
+    <details id="adm" open hidden><summary>별명 요청 <span id="pcount">0</span>건</summary><ul id="reqs"></ul></details>
     <div id="notice"><span class="spin"></span><span id="ntext"></span></div>
     <div class="bar">
-      <input id="q" type="search" placeholder="이름 또는 ID로 검색 (예: 고양이, 25)" aria-label="검색">
+      <input id="q" type="search" placeholder="이름·별명·초성·ID로 검색 (예: 고양이, ㅋㅅㄹ, 25)" aria-label="검색">
       <select id="rar" aria-label="레어도"><option value="">레어도 전체</option></select>
     </div>
     <p class="meta" id="meta"></p>
     <table class="stack">
-      <thead><tr><th>ID</th><th>1진</th><th>2진</th><th>3진</th><th>4진</th><th>최대 레벨</th><th>레어도</th></tr></thead>
+      <thead><tr><th>ID</th><th>1진</th><th>2진</th><th>3진</th><th>4진</th><th>별명</th><th>최대 레벨</th><th>레어도</th></tr></thead>
       <tbody id="tb"></tbody>
     </table>
     <button id="more" hidden>더 보기</button>
   </section>
+  <dialog id="dlg"><form id="df">
+    <h3 id="dt">별명 요청</h3>
+    <p id="dn" style="margin:0"></p>
+    <input id="da" maxlength="30" required placeholder="별명 (최대 30자)" autocomplete="off">
+    <p class="err" id="de"></p>
+    <div class="row"><button type="button" class="ghost" id="dc">취소</button><button type="submit" id="ds">요청</button></div>
+  </form></dialog>
+  <div id="toast" hidden></div>
 </main>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="/xz-decompress.min.js"></script>
@@ -77,29 +107,114 @@ mark{background:var(--sun);color:#1c1710;border-radius:3px}
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = s => String(s).normalize('NFC').toLowerCase().replace(/[\s・·.]/g, '');
 const PAGE = 200;
-let units = [], shown = PAGE, poll = null, info = '';
+let units = [], shown = PAGE, poll = null, info = '', role = null, aliases = {}, requests = [];
 
-function hl(name, q) {
-  if (!q || !name) return esc(name);
-  const i = name.toLowerCase().indexOf(q);
-  if (i < 0) return esc(name);
-  return esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + q.length)) + '</mark>' + esc(name.slice(i + q.length));
+// ---------- 검색 (초성 포함) ----------
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const isCho = c => CHO.includes(c);
+const choOf = c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; };
+const SKIP = /[\s・·.\-_~!?,'"()\[\]]/;
+// 이름을 검색용 글자 배열로 (원래 위치 기억 → 하이라이트에 사용)
+function prep(text) {
+  const t = String(text).normalize('NFC'), ch = [], cho = [], at = [];
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i].toLowerCase();
+    if (SKIP.test(c)) continue;
+    ch.push(c); cho.push(choOf(c)); at.push(i);
+  }
+  return { text: t, ch, cho, at };
+}
+function prepQuery(raw) {
+  return [...String(raw).normalize('NFC').toLowerCase()].filter(c => !SKIP.test(c));
+}
+// 검색어 글자가 자음(ㄱ~ㅎ)이면 초성으로, 아니면 글자 그대로 비교. 예) "ㄱㅇㄹㄱ", "고ㅇ루"
+function find(p, q) {
+  if (!q.length) return null;
+  outer: for (let i = 0; i + q.length <= p.ch.length; i++) {
+    for (let j = 0; j < q.length; j++) {
+      const c = q[j];
+      if (isCho(c) ? p.cho[i + j] !== c : p.ch[i + j] !== c) continue outer;
+    }
+    return [p.at[i], p.at[i + q.length - 1] + 1];
+  }
+  return null;
+}
+function hl(p, q) {
+  const m = find(p, q);
+  if (!m) return esc(p.text);
+  return esc(p.text.slice(0, m[0])) + '<mark>' + esc(p.text.slice(m[0], m[1])) + '</mark>' + esc(p.text.slice(m[1]));
+}
+function indexUnits() {
+  for (const u of units) {
+    u._f = u.forms.map(prep);
+    u._a = (aliases[u.id] || []).map(prep);
+  }
 }
 
 function render() {
-  const raw = $('#q').value.trim(), q = norm(raw), ql = raw.toLowerCase(), r = $('#rar').value;
+  const raw = $('#q').value.trim(), q = prepQuery(raw), r = $('#rar').value, idq = raw.replace(/\s/g, '');
   const list = units.filter(u =>
     (r === '' || String(u.rarity) === r) &&
-    (!q || String(u.id) === q || u._k.includes(q)));
+    (!q.length || String(u.id) === idq || u._f.some(p => find(p, q)) || u._a.some(p => find(p, q))));
   $('#meta').textContent = `${list.length.toLocaleString('ko-KR')}개 표시 · 전체 ${units.length.toLocaleString('ko-KR')}개${info}`;
+  const addLabel = role === 'admin' ? '+ 추가' : '+ 요청';
   $('#tb').innerHTML = list.slice(0, shown).map(u => `<tr>
     <td class="n">${u.id}</td>
-    ${u.forms.map(f => `<td${f ? '' : ' class="e"'}>${f ? hl(f, ql) : '-'}</td>`).join('')}
+    ${u._f.map(p => `<td${p.text ? '' : ' class="e"'}>${p.text ? hl(p, q) : '-'}</td>`).join('')}
+    <td><div class="al">${u._a.map(p => `<span class="chip">${hl(p, q)}${role === 'admin'
+      ? `<button data-del="${u.id}" data-alias="${esc(p.text)}" aria-label="${esc(p.text)} 삭제" title="삭제">×</button>` : ''}</span>`).join('')}
+      <button class="addal" data-add="${u.id}">${addLabel}</button></div></td>
     <td class="n">${u.max_plus ? `${u.max_base}+${u.max_plus}` : u.max_base}</td>
     <td><span class="r r${u.rarity}">${esc(u.rarity_name)}</span></td></tr>`).join('');
   $('#more').hidden = list.length <= shown;
+}
+
+// ---------- 별명 ----------
+const unitName = id => { const u = units[id]; return u ? (u.forms.filter(Boolean).join(' / ') || `#${id}`) : `#${id}`; };
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600);
+}
+function applyAliasData(d) {
+  if (d.aliases) aliases = d.aliases;
+  requests = d.requests || [];
+  indexUnits(); render(); renderAdmin();
+}
+function renderAdmin() {
+  $('#adm').hidden = role !== 'admin';
+  if (role !== 'admin') return;
+  $('#pcount').textContent = requests.length;
+  $('#reqs').innerHTML = requests.length ? requests.map(r => `<li>
+    <span><b>${esc(r.alias)}</b> → #${esc(r.unit)} ${esc(unitName(+r.unit))}
+      <small class="who">${new Date(r.at).toLocaleString('ko-KR')}</small></span>
+    <button class="sm ok" data-approve="${esc(r.rid)}">승인</button>
+    <button class="sm ghost" data-reject="${esc(r.rid)}">반려</button></li>`).join('')
+    : '<li><span class="who">대기 중인 요청이 없습니다.</span></li>';
+}
+async function aliasApi(body) {
+  const res = await fetch('/api/aliases', { method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+  if (!res) { toast('서버에 연결하지 못했습니다.'); return null; }
+  if (res.status === 401) { load(); return null; }
+  const d = await res.json().catch(() => ({}));
+  if (d.aliases) applyAliasData(d);
+  return { ok: res.ok, ...d };
+}
+async function loadAliases() {
+  const res = await fetch('/api/aliases', { credentials: 'same-origin' }).catch(() => null);
+  if (res && res.ok) applyAliasData(await res.json());
+}
+
+let dlgUnit = null;
+function openDialog(id) {
+  dlgUnit = id;
+  const admin = role === 'admin';
+  $('#dt').textContent = admin ? '별명 추가' : '별명 요청';
+  $('#ds').textContent = admin ? '추가' : '요청';
+  $('#dn').textContent = `#${id} ${unitName(id)}`;
+  $('#da').value = ''; $('#de').textContent = '';
+  $('#dlg').showModal(); $('#da').focus();
 }
 
 function setRarities() {
@@ -118,14 +233,19 @@ async function load() {
   if (res.status === 401) { $('#app').hidden = true; $('#gate').hidden = false; $('#pw').focus(); return; }
   const d = await res.json().catch(() => ({ error: '서버 응답 오류', units: [] }));
   $('#gate').hidden = true; $('#app').hidden = false;
+  role = d.role || 'user';
+  $('#who').innerHTML = role === 'admin' ? '<b>관리자</b>로 접속 중 · 별명 승인/반려, 추가/삭제 가능' : '<b>일반</b>으로 접속 중 · 별명 요청 가능';
   if (d.updating) return update(d);
   notice(null);
   if (!d.units || !d.units.length) return notice((d.error || '목록이 비어 있습니다.') + ' — 잠시 후 다시 시도합니다.', true);
-  units = d.units.map(u => ({ ...u, _k: norm(u.forms.join('|')) }));
+  units = d.units;
+  aliases = d.aliases || {};
+  indexUnits();
   setRarities();
   const t = d.checked_at ? new Date(d.checked_at).toLocaleTimeString('ko-KR') : '-';
   info = ` · 게임 버전 ${d.version} · 마지막 확인 ${t}`;
-  render();
+  render(); renderAdmin();
+  if (role === 'admin') loadAliases();
 }
 
 // ---------- 새 버전: 데이터를 받아 브라우저에서 목록을 만든 뒤 서버에 저장 ----------
@@ -220,6 +340,36 @@ $('#gf').addEventListener('submit', async e => {
 $('#q').addEventListener('input', () => { shown = PAGE; render(); });
 $('#rar').addEventListener('change', () => { shown = PAGE; render(); });
 $('#more').addEventListener('click', () => { shown += PAGE; render(); });
+$('#tb').addEventListener('click', async e => {
+  const add = e.target.closest('[data-add]'), del = e.target.closest('[data-del]');
+  if (add) openDialog(+add.dataset.add);
+  if (del) {
+    del.disabled = true;
+    const r = await aliasApi({ action: 'delete', unit: +del.dataset.del, alias: del.dataset.alias });
+    if (r) toast(r.ok ? r.message : r.error);
+  }
+});
+$('#reqs').addEventListener('click', async e => {
+  const b = e.target.closest('[data-approve],[data-reject]');
+  if (!b) return;
+  b.disabled = true;
+  const r = await aliasApi(b.dataset.approve ? { action: 'approve', rid: b.dataset.approve } : { action: 'reject', rid: b.dataset.reject });
+  if (r) toast(r.ok ? r.message : r.error);
+});
+$('#df').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#ds').disabled = true;
+  const r = await aliasApi({ action: role === 'admin' ? 'add' : 'request', unit: dlgUnit, alias: $('#da').value });
+  $('#ds').disabled = false;
+  if (!r) return;
+  if (!r.ok) { $('#de').textContent = r.error || '실패했습니다.'; return; }
+  $('#dlg').close(); toast(r.message);
+});
+$('#dc').addEventListener('click', () => $('#dlg').close());
+$('#logout').addEventListener('click', async () => {
+  await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+  role = null; units = []; $('#tb').innerHTML = ''; $('#adm').hidden = true; load();
+});
 load();
 }
 </script>

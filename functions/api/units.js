@@ -1,12 +1,14 @@
-import { isAuthed, json, kv, fetchLatest, CHECK_MS, UPDATING_MSG } from "../../lib/shared.js";
+import { roleOf, isAuthed, json, kv, fetchLatest, CHECK_MS, UPDATING_MSG } from "../../lib/shared.js";
 
 // KV 키
 //   ver   : 저장된 목록의 게임 버전
 //   units : 저장된 목록 (JSON 문자열)
+//   aliases : 별명 {"캐릭터ID": ["별명", ...]}  (functions/api/aliases.js)
 //   check : {"at": 마지막 확인 시각(ms), "latest": 최신 버전, "url": 다운로드 주소}
 
 export async function onRequestGet({ request, env }) {
-  if (!(await isAuthed(request, env))) return json({ error: "인증이 필요합니다." }, 401);
+  const role = await roleOf(request, env);
+  if (!role) return json({ error: "인증이 필요합니다." }, 401);
   let store;
   try { store = kv(env); } catch (e) { return json({ error: e.message }, 500); }
 
@@ -25,14 +27,15 @@ export async function onRequestGet({ request, env }) {
     }
   }
 
-  const base = { version: ver, checked_at: check.at, latest: check.latest || null, error };
+  const base = { role, version: ver, checked_at: check.at, latest: check.latest || null, error };
   if (check.latest && check.latest !== ver) {
     // 최신 버전이 아님 → 브라우저가 새 데이터를 받아 목록을 만든 뒤 POST 로 올린다
     return json({ ...base, updating: true, message: UPDATING_MSG, units: [] });
   }
-  const units = (await store.get("units")) || "[]";
+  const [units, aliases] = await Promise.all([store.get("units"), store.get("aliases")]);
   // 큰 목록은 다시 파싱하지 않고 문자열 그대로 붙여서 보낸다 (CPU 절약)
-  return json(JSON.stringify({ ...base, updating: false, message: null }).slice(0, -1) + `,"units":${units}}`);
+  return json(JSON.stringify({ ...base, updating: false, message: null }).slice(0, -1) +
+    `,"aliases":${aliases || "{}"},"units":${units || "[]"}}`);
 }
 
 export async function onRequestPost({ request, env }) {
