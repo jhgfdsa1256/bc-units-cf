@@ -12,7 +12,7 @@
     {
       "binding": "UNITS_KV",
       // 대시보드 → Storage & Databases → KV 에서 만든 네임스페이스의 ID 를 붙여넣으세요.
-      "id": "여기에_KV_네임스페이스_ID"
+      "id": "f79260aa1df74076a44ddb7f47b8ae75"
     }
   ]
 }
