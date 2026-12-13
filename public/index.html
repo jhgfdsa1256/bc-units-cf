@@ -41,6 +41,9 @@ td.e{color:var(--mut)}
 .r4{background:#ffe08a;color:#5a3d00}.r5{background:#ff6b5a;color:#fff}.r3{background:#c9e4ff;color:#0b3a66}
 mark{background:var(--sun);color:#1c1710;border-radius:3px}
 #more{display:block;margin:14px auto}
+.box{max-height:70vh;max-height:min(72dvh,760px);min-height:300px;overflow:auto;overscroll-behavior:contain;border:2px solid var(--ink);border-radius:12px;background:var(--card)}
+.box table{border-radius:0}
+.box thead th{position:sticky;top:0;z-index:1}
 .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .who{font-size:14px;color:var(--mut)}.who b{color:var(--ink)}
 .ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
@@ -89,11 +92,13 @@ footer a{color:var(--mut)}
       <select id="rar" aria-label="레어도"><option value="">레어도 전체</option></select>
     </div>
     <p class="meta" id="meta"></p>
+    <div class="box" id="box">
     <table class="stack">
       <thead><tr><th>ID</th><th>1진</th><th>2진</th><th>3진</th><th>4진</th><th>별명</th><th>최대 레벨</th><th>레어도</th></tr></thead>
       <tbody id="tb"></tbody>
     </table>
     <button id="more" hidden>더 보기</button>
+    </div>
   </section>
   <dialog id="dlg"><form id="df">
     <h3 id="dt">별명 요청</h3>
@@ -343,8 +348,14 @@ $('#gf').addEventListener('submit', async e => {
   if (res && res.ok) { $('#pw').value = ''; load(); }
   else $('#gerr').textContent = res ? '암호가 올바르지 않습니다.' : '서버에 연결하지 못했습니다.';
 });
-$('#q').addEventListener('input', () => { shown = PAGE; render(); });
-$('#rar').addEventListener('change', () => { shown = PAGE; render(); });
+const reset = () => { shown = PAGE; $('#box').scrollTop = 0; render(); };
+$('#q').addEventListener('input', reset);
+$('#rar').addEventListener('change', reset);
+// 목록 상자 안에서 아래 끝 가까이 스크롤하면 다음 200개를 자동으로 붙인다
+$('#box').addEventListener('scroll', () => {
+  const b = $('#box');
+  if (!$('#more').hidden && b.scrollTop + b.clientHeight > b.scrollHeight - 400) { shown += PAGE; render(); }
+}, { passive: true });
 $('#more').addEventListener('click', () => { shown += PAGE; render(); });
 $('#tb').addEventListener('click', async e => {
   const add = e.target.closest('[data-add]'), del = e.target.closest('[data-del]');
